@@ -11,6 +11,11 @@ PRINTER_DATA="${PRINTER_DATA:-$HOME/printer_data}"
 CONFIG="$PRINTER_DATA/config/dwinui.conf"
 ASVC="$PRINTER_DATA/moonraker.asvc"
 
+# Follow the installer when it kept an incompatible virtualenv in place.
+if grep -Fqs -- "ExecStart=$VENV-py311/bin/python -m dwinui " /etc/systemd/system/dwinui.service; then
+    VENV="$VENV-py311"
+fi
+
 if [ "${1:-}" != "-y" ]; then
     read -r -p "Uninstall dwinui (service, udev rule, virtualenv)? [y/N] " answer
     case "$answer" in [yY]*) ;; *) echo "Nothing changed."; exit 0 ;; esac

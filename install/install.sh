@@ -8,11 +8,38 @@ VENV="${VENV:-$HOME/dwinui-env}"
 PRINTER_DATA="${PRINTER_DATA:-$HOME/printer_data}"
 CONFIG="$PRINTER_DATA/config/dwinui.conf"
 
+python_supported() {
+    "$1" -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null
+}
+
+# Keep an environment left by an earlier install on an older Python.
+if [ -f "$VENV/pyvenv.cfg" ] && ! python_supported "$VENV/bin/python"; then
+    echo "==> Keeping the old virtualenv at $VENV"
+    VENV="$VENV-py311"
+fi
+
 echo "==> virtualenv at $VENV"
-python3 -m venv "$VENV"
-"$VENV/bin/pip" install -q --upgrade pip
-"$VENV/bin/pip" install -q -r "$REPO/requirements.txt"
-"$VENV/bin/pip" install -q -e "$REPO" --no-deps
+if ! python_supported "$VENV/bin/python"; then
+    PYTHON=python3
+    if ! python_supported "$PYTHON"; then
+        RUNTIME_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/dwinui"
+        BOOTSTRAP="$RUNTIME_DIR/bootstrap"
+        UV="$BOOTSTRAP/bin/uv"
+        export UV_PYTHON_INSTALL_DIR="$RUNTIME_DIR/python"
+
+        echo "==> Installing private Python 3.11 under $UV_PYTHON_INSTALL_DIR"
+        if [ ! -x "$UV" ]; then
+            python3 -m venv "$BOOTSTRAP"
+            "$BOOTSTRAP/bin/python" -m pip install -q 'uv>=0.8'
+        fi
+        "$UV" --no-config python install --no-bin 3.11
+        PYTHON="$("$UV" --no-config python find --managed-python 3.11)"
+    fi
+    "$PYTHON" -m venv "$VENV"
+fi
+"$VENV/bin/python" -m pip install -q --upgrade pip
+"$VENV/bin/python" -m pip install -q -r "$REPO/requirements.txt"
+"$VENV/bin/python" -m pip install -q -e "$REPO" --no-deps
 
 if [ ! -f "$CONFIG" ]; then
     echo "==> config at $CONFIG"
@@ -25,7 +52,7 @@ sudo udevadm control --reload-rules
 sudo udevadm trigger --subsystem-match=tty
 
 echo "==> systemd unit"
-sed -e "s|@USER@|$USER|" -e "s|@VENV@|$VENV|" -e "s|@CONFIG@|$CONFIG|" \
+sed -e "s|@USER@|$(id -un)|" -e "s|@VENV@|$VENV|" -e "s|@CONFIG@|$CONFIG|" \
     "$REPO/install/dwinui.service" | sudo tee /etc/systemd/system/dwinui.service >/dev/null
 sudo systemctl daemon-reload
 sudo systemctl enable dwinui.service

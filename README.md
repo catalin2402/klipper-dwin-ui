@@ -87,6 +87,12 @@ The installer sets up:
 - permission for Moonraker to restart the service. Moonraker picks this up
   the next time it restarts; the installer tells you when that's needed.
 
+On hosts with Python older than 3.11, the installer downloads a private
+Python 3.11 runtime with uv into `~/.local/share/dwinui/python` (or under
+`XDG_DATA_HOME`). The system Python is unchanged. If an earlier attempt
+created `~/dwinui-env` with an older Python, the installer keeps it and
+uses `~/dwinui-env-py311` for the service instead.
+
 ### 2. Connect the display
 
 Do one of these, matching how you wired the display.
@@ -197,6 +203,9 @@ virtualenv: ~/dwinui-env
 requirements: requirements.txt
 managed_services: dwinui
 ```
+
+Set `virtualenv` to the path printed by the installer if it differs from
+`~/dwinui-env`.
 
 ### Uninstall
 
