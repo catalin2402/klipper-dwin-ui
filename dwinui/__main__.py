@@ -57,6 +57,9 @@ async def amain(args: argparse.Namespace) -> None:
     elif cfg.backend == "pi":
         link = PiLink(cfg.port, cfg.baud, cfg.encoder_device, cfg.button_device,
                       cfg.beeper_pwm, cfg.beeper_hz)
+    elif cfg.backend == "wifi":
+        from .wifi import WifiLink
+        link = WifiLink(cfg.display_id)
     else:
         link = SerialLink(cfg.port, cfg.baud, bridge=cfg.backend == "bridge")
 

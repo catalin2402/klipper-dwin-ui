@@ -19,7 +19,8 @@ class Config:
     # [display]
     port: str = "/dev/dwin"
     baud: int = 115200
-    backend: str = "bridge"            # bridge | serial | pi
+    backend: str = "bridge"            # bridge | serial | pi | wifi
+    display_id: str = ""               # [display] id, for Wi-Fi discovery
     brightness: int = 255
     dim_brightness: int = 24
     dim_timeout: float = 120.0         # seconds, 0 disables
@@ -106,8 +107,11 @@ def load(path: str | Path | None) -> Config:
     ]
     if presets:
         cfg.presets = presets
-    if cfg.backend not in ("bridge", "serial", "pi"):
+    cfg.display_id = parser.get("display", "id", fallback="")
+    if cfg.backend not in ("bridge", "serial", "pi", "wifi"):
         raise ValueError(f"unknown display backend {cfg.backend!r}")
+    if cfg.backend == "wifi" and not cfg.display_id:
+        raise ValueError("[display] id is required for the wifi backend")
     if cfg.backend == "pi" and not parser.has_option("display", "port"):
         cfg.port = "/dev/serial0"
     return cfg

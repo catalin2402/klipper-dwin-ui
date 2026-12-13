@@ -42,6 +42,7 @@ without Marlin and without a Klipper fork.
     It plugs into the host over USB, so any host works.
   - **The Klipper host's own GPIO header**, if the host is a Raspberry Pi
     3, 4 or Zero 2 W with these pins free.
+  - **An ESPHome DWIN bridge** on the same local network as the Klipper host.
 - Dupont jumper wires.
 - A microSD card of any size, to flash the font and icons.
 
@@ -113,6 +114,30 @@ Then set the backend in `dwinui.conf`:
 backend: pi
 beeper_pwm: /sys/class/pwm/pwmchip0
 ```
+
+#### Option 3: ESPHome bridge over Wi-Fi
+
+Put the Klipper host and the ESPHome DWIN bridge on a network that passes IPv4
+mDNS between them. In `dwinui.conf`, set:
+
+```ini
+[display]
+backend: wifi
+id: living_room_display
+beep_on_click: false
+```
+
+Use the ID under `dwin:` in your ESPHome YAML. Give each bridge a unique ID.
+dwinui browses `_dwin._tcp.local.` and matches the `dwin_display_id` TXT
+record. It connects to the advertised address and port and discovers them
+again after a disconnect. The serial port and baud settings apply to the
+wired backends. Leave `beep_on_click` off when the ESPHome bridge plays its
+own clicks. Printer notification tones still travel over the bridge.
+
+On an existing installation, rerun `install/install.sh` after updating
+the checkout to install the discovery dependency. The installer preserves
+your config. After editing it, restart `dwinui` and check its journal for
+`connected to Wi-Fi display` and `display handshake ok`.
 
 ### 3. Flash the font, icons and boot logo
 

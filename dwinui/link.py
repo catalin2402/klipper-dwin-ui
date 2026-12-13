@@ -8,6 +8,8 @@ display reply frames and input events. Backends:
 - SerialLink(bridge=False): plain USB-UART adapter; display only, no input.
 - PiLink: display on a Raspberry Pi's own UART; encoder and button through
   the kernel's rotary-encoder/gpio-key overlays; optional PWM beeper.
+- wifi.WifiLink: ESPHome bridge discovered through mDNS, carrying bridge
+  frames over TCP.
 - sim.SimLink: in-process simulator.
 """
 

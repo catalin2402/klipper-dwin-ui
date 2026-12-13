@@ -10,6 +10,7 @@ dependencies = [
     "pyserial>=3.5",
     "websockets>=13",
     "pillow>=10.1",
+    "zeroconf>=0.132",
 ]
 
 [project.optional-dependencies]

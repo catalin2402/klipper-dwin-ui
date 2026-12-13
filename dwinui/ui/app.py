@@ -533,3 +533,9 @@ class App:
         finally:
             for task in tasks:
                 task.cancel()
+            if self._long_task is not None:
+                self._long_task.cancel()
+                self._long_task = None
+            self._long_fired = False
+            self._swallow_release = False
+            await asyncio.gather(*tasks, return_exceptions=True)
