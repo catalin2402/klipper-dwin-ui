@@ -140,6 +140,10 @@ again after a disconnect. The serial port and baud settings apply to the
 wired backends. Leave `beep_on_click` off when the ESPHome bridge plays its
 own clicks. Printer notification tones still travel over the bridge.
 
+With an ESPHome bridge that advertises a buzzer volume setting, use
+**System → Buzzer volume** on the display. Changes use the same persistent
+setting as the ESPHome volume slider.
+
 On an existing installation, rerun `install/install.sh` after updating
 the checkout to install the discovery dependency. The installer preserves
 your config. After editing it, restart `dwinui` and check its journal for

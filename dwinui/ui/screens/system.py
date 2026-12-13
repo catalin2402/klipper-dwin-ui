@@ -32,10 +32,20 @@ class SystemScreen(ListScreen):
                  edit=NumberEdit(lambda: self.app.brightness,
                                  lambda v: asyncio.ensure_future(self.app.set_brightness(int(v))),
                                  8, 255, step=8)),
+            *([Item("Buzzer volume", value=self._buzzer_volume_label,
+                    edit=NumberEdit(lambda: self.app.buzzer_volume or 0,
+                                    lambda v: asyncio.ensure_future(self.app.set_buzzer_volume(int(v))),
+                                    0, 100, step=1, fmt="{:.0f}%"),
+                    enabled=lambda: self.app.buzzer_volume is not None)]
+              if self.app.link.supports_buzzer_volume else []),
             Item("Reset display settings", action=self._reset_settings,
                  enabled=lambda: bool(self.app.settings.values)),
             Item("Version", value=lambda: __version__),
         ])
+
+    def _buzzer_volume_label(self) -> str:
+        value = self.app.buzzer_volume
+        return f"{value}%" if value is not None else "--"
 
     def _save_config(self) -> None:
         self._confirm("Save config?", "Writes pending changes to printer.cfg and restarts Klipper.",

@@ -68,6 +68,7 @@ class App:
         self.last_input = time.monotonic()
         self.dimmed = False
         self.brightness = cfg.brightness
+        self.buzzer_volume: int | None = None
         self._last_reply = time.monotonic()
         self.panel_lost = False
         self._message: str | None = None   # last M117 seen; None until ready
@@ -486,9 +487,14 @@ class App:
                 await self.display.set_brightness(self.cfg.dim_brightness)
 
     async def frames_loop(self) -> None:
-        """Replies from the panel. Only handshake answers matter."""
+        """Process display heartbeats and bridge settings reports."""
         while True:
             payload = await self.link.frames.get()
+            volume = p.parse_bridge_volume(payload)
+            if volume is not None and self.link.supports_buzzer_volume:
+                self.buzzer_volume = volume
+                self.invalidate()
+                continue
             if not p.is_handshake_reply(payload):
                 continue
             self._last_reply = time.monotonic()
@@ -513,11 +519,19 @@ class App:
         self.settings.set(self.api, "brightness", level)
         await self.display.set_brightness(level)
 
+    async def set_buzzer_volume(self, percent: int) -> None:
+        try:
+            await self.link.buzzer_volume(percent)
+        except LinkClosed:
+            self.toast("Display disconnected", "error")
+
     async def run(self) -> None:
         """Run the UI until the link closes (caller reconnects)."""
         self._full = True
         await self.display.handshake()
         await self.display.init(self.brightness)
+        self.buzzer_volume = None
+        await self.link.buzzer_volume()
         self.dimmed = False
         self.last_input = time.monotonic()
         self._last_reply = time.monotonic()

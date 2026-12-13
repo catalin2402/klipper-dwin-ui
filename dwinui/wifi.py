@@ -46,6 +46,8 @@ async def discover_display(display_id: str) -> tuple[list[str], int]:
 class WifiLink(Link):
     """The USB bridge framing protocol carried by an asyncio TCP stream."""
 
+    supports_buzzer_volume = True
+
     def __init__(self, display_id: str) -> None:
         super().__init__()
         self.display_id = display_id
@@ -106,6 +108,9 @@ class WifiLink(Link):
 
     async def beep(self, ms: int) -> None:
         await self.write(p.bridge_beep(ms))
+
+    async def buzzer_volume(self, percent: int | None = None) -> None:
+        await self.write(p.bridge_volume(percent))
 
     async def close(self) -> None:
         self.closed.set()

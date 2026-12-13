@@ -88,6 +88,16 @@ def test_tcp_bridge_frames_initial_button_state_and_reconnect(monkeypatch):
                     assert await asyncio.wait_for(link.inputs.get(), 1) == p.Button(True)
                     assert await asyncio.wait_for(link.inputs.get(), 1) == p.Button(False)
 
+                    await link.buzzer_volume()
+                    request = p.bridge_volume()
+                    assert await asyncio.wait_for(reader.readexactly(len(request)), 1) == request
+                    await link.buzzer_volume(0)
+                    request = p.bridge_volume(0)
+                    assert await asyncio.wait_for(reader.readexactly(len(request)), 1) == request
+                    writer.write(p.frame(bytes.fromhex("ee1100")))
+                    await writer.drain()
+                    assert p.parse_bridge_volume(await asyncio.wait_for(link.frames.get(), 1)) == 0
+
                     await link.beep(50)
                     beep = p.bridge_beep(50)
                     assert await asyncio.wait_for(reader.readexactly(len(beep)), 1) == beep

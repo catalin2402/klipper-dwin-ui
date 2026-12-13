@@ -40,6 +40,8 @@ BRIDGE_CMD = 0xEE
 EV_ROTATE = 0x01
 EV_BUTTON = 0x02
 BRIDGE_BEEP = 0x10
+BRIDGE_VOLUME = 0x11
+BRIDGE_SET_VOLUME = 0x12
 
 MAX_FRAME = 512
 
@@ -198,6 +200,19 @@ def sram_icon(x: int, y: int, addr: int = 0, flags: int = 0x80) -> bytes:
 def bridge_beep(ms: int) -> bytes:
     ms = max(0, min(0xFFFF, ms))
     return frame(bytes((BRIDGE_CMD, BRIDGE_BEEP, ms >> 8, ms & 0xFF)))
+
+
+def bridge_volume(percent: int | None = None) -> bytes:
+    if percent is None:
+        return frame(bytes((BRIDGE_CMD, BRIDGE_VOLUME)))
+    percent = max(0, min(100, percent))
+    return frame(bytes((BRIDGE_CMD, BRIDGE_SET_VOLUME, percent)))
+
+
+def parse_bridge_volume(payload: bytes) -> int | None:
+    if len(payload) == 3 and payload[:2] == bytes((BRIDGE_CMD, BRIDGE_VOLUME)) and payload[2] <= 100:
+        return payload[2]
+    return None
 
 
 def is_handshake_reply(payload: bytes) -> bool:

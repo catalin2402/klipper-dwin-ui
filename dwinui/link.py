@@ -34,6 +34,8 @@ class LinkClosed(Exception):
 
 
 class Link:
+    supports_buzzer_volume = False
+
     def __init__(self) -> None:
         self.frames: asyncio.Queue[bytes] = asyncio.Queue()
         self.inputs: asyncio.Queue[p.InputEvent] = asyncio.Queue()
@@ -50,6 +52,9 @@ class Link:
         raise NotImplementedError
 
     async def beep(self, ms: int) -> None:
+        pass
+
+    async def buzzer_volume(self, percent: int | None = None) -> None:
         pass
 
     def _dispatch(self, payload: bytes) -> None:
